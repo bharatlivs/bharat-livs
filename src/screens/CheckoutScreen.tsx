@@ -166,7 +166,7 @@ export const CheckoutScreen: React.FC = () => {
         })),
         createdAt: new Date().toISOString(),
         estimatedDeliveryWindow: deliveryType === 'delivery' ? (currentBranch.estimatedDeliveryTime || 'Standard Delivery') : 'Store Pickup',
-        timeline: createInitialTimeline(deliveryType),
+        timeline: createInitialTimeline(deliveryType) as any,
         isDemo: true
       };
 

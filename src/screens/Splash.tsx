@@ -6,14 +6,14 @@ import { useAuthStore } from '../stores/useAuthStore';
 
 export const Splash: React.FC = () => {
   const navigate = useNavigate();
-  const { hasSelectedBranch } = useAppStore();
+  const { selectedBranchId } = useAppStore();
   const { hasCompletedAuth } = useAuthStore();
 
   const getNextRoute = () => {
     if (!hasCompletedAuth) {
       return '/login';
     }
-    if (hasSelectedBranch) {
+    if ((selectedBranchId && selectedBranchId !== '')) {
       return '/home';
     }
     return '/branch';
@@ -25,7 +25,7 @@ export const Splash: React.FC = () => {
     }, 1600);
 
     return () => clearTimeout(timer);
-  }, [navigate, hasSelectedBranch, hasCompletedAuth]);
+  }, [navigate, (selectedBranchId && selectedBranchId !== ''), hasCompletedAuth]);
 
   const handleSkip = () => {
     navigate(getNextRoute(), { replace: true });
