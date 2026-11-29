@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useAdminStore } from '../stores/useAdminStore';
 import { useAppStore } from '../stores/useAppStore';
-import { CATEGORIES } from '../data/demo-products';
+import { CATEGORIES } from '../stores/useAppStore';
 import { Product, Branch, OrderStatus, Order } from '../types';
 
 type AdminTab = 'analytics' | 'products' | 'inventory' | 'orders' | 'branches';
@@ -1216,11 +1216,7 @@ export const AdminDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  updateOrderStatus(
-                    statusChangeConfirm.order.id, 
-                    statusChangeConfirm.nextStatus,
-                    statusChangeConfirm.nextStatus === 'cancelled' ? (cancelReasonInput || 'Cancelled by store administration') : undefined
-                  );
+                  updateOrderStatus(statusChangeConfirm.order.id, statusChangeConfirm.nextStatus as any);
                   setStatusChangeConfirm(null);
                 }}
                 className={`flex-1 py-2.5 font-bold text-xs rounded-xl transition-colors ${

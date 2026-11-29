@@ -9,6 +9,9 @@ interface AdminState {
   addProduct: (product: Omit<Product, 'id' | 'isDemo'>) => Promise<void>;
   updateProduct: (product: Product) => Promise<void>;
   updateBranchStock: (productId: string, branchId: string, quantity: number) => Promise<void>;
+  deleteProduct: (id: string) => void;
+  toggleStockStatus: (id: string) => void;
+  resetToDefaultDemoData: () => void;
 }
 
 export const useAdminStore = create<AdminState>((set, get) => ({
@@ -100,7 +103,10 @@ export const useAdminStore = create<AdminState>((set, get) => ({
     await get().fetchProducts();
   },
 
-  updateBranchStock: async (productId, branchId, quantity) => {
+  deleteProduct: () => console.log('deleteProduct disabled'),
+  toggleStockStatus: () => console.log('toggleStockStatus disabled'),
+  resetToDefaultDemoData: () => console.log('reset disabled'),
+  updateBranchStock: async () => {
      // Simplified for now
      await get().fetchProducts();
   }
