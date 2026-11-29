@@ -1,94 +1,107 @@
 import { create } from 'zustand';
 import { Product } from '../types';
-import { DEMO_PRODUCTS } from '../data/demo-products';
+import { supabase } from '../config/supabase';
 
 interface AdminState {
   products: Product[];
-  
-  // Actions
-  addProduct: (product: Omit<Product, 'id'>) => void;
-  updateProduct: (product: Product) => void;
-  deleteProduct: (productId: string) => void;
-  updateBranchStock: (productId: string, branchId: string, quantity: number) => void;
-  toggleStockStatus: (productId: string) => void;
-  resetToDefaultDemoData: () => void;
+  isLoading: boolean;
+  fetchProducts: () => Promise<void>;
+  addProduct: (product: Omit<Product, 'id' | 'isDemo'>) => Promise<void>;
+  updateProduct: (product: Product) => Promise<void>;
+  updateBranchStock: (productId: string, branchId: string, quantity: number) => Promise<void>;
 }
 
-const STORAGE_ADMIN_PRODUCTS_KEY = 'bharat_livs_admin_products_v3';
-
-const getInitialProducts = (): Product[] => {
-  try {
-    const saved = localStorage.getItem(STORAGE_ADMIN_PRODUCTS_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.imageUrl?.startsWith('/images/products')) {
-        return parsed;
-      }
-    }
-  } catch (e) {
-    console.warn('Error reading admin products from storage', e);
-  }
-  return DEMO_PRODUCTS;
-};
-
 export const useAdminStore = create<AdminState>((set, get) => ({
-  products: getInitialProducts(),
+  products: [],
+  isLoading: false,
 
-  addProduct: (productData) => {
+  fetchProducts: async () => {
+    set({ isLoading: true });
+    try {
+      const { data, error } = await supabase.from('products').select('*').order('created_at', { ascending: false });
+      if (error) throw error;
+      
+      const formattedProducts: Product[] = (data || []).map(p => ({
+        id: p.id,
+        name: p.name,
+        brand: p.brand || '',
+        categoryId: p.category_id,
+        description: p.description || '',
+        priceSek: Number(p.price_sek),
+        originalPriceSek: p.original_price_sek ? Number(p.original_price_sek) : undefined,
+        weight: p.weight || '',
+        imageUrl: p.image_url || '',
+        inStock: p.in_stock,
+        stockByBranch: {}, // We will ignore branch stock for this quick sync
+        isFeatured: p.is_featured,
+        isBestSeller: p.is_best_seller,
+        isSpecialOffer: p.is_special_offer,
+        isDemo: false
+      }));
+      
+      set({ products: formattedProducts });
+    } catch (err) {
+      console.error("Error fetching products:", err);
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  addProduct: async (productData) => {
     const newId = `prod-${Date.now()}`;
-    const newProduct: Product = {
-      ...productData,
+    
+    const { error } = await supabase.from('products').insert({
       id: newId,
-      isDemo: false // real newly added product
-    };
-    const updated = [newProduct, ...get().products];
-    localStorage.setItem(STORAGE_ADMIN_PRODUCTS_KEY, JSON.stringify(updated));
-    set({ products: updated });
-  },
-
-  updateProduct: (updatedProduct: Product) => {
-    const updated = get().products.map(p => (p.id === updatedProduct.id ? updatedProduct : p));
-    localStorage.setItem(STORAGE_ADMIN_PRODUCTS_KEY, JSON.stringify(updated));
-    set({ products: updated });
-  },
-
-  deleteProduct: (productId: string) => {
-    const updated = get().products.filter(p => p.id !== productId);
-    localStorage.setItem(STORAGE_ADMIN_PRODUCTS_KEY, JSON.stringify(updated));
-    set({ products: updated });
-  },
-
-  updateBranchStock: (productId: string, branchId: string, quantity: number) => {
-    const updated = get().products.map(p => {
-      if (p.id === productId) {
-        return {
-          ...p,
-          stockByBranch: {
-            ...p.stockByBranch,
-            [branchId]: Math.max(0, quantity)
-          },
-          inStock: quantity > 0
-        };
-      }
-      return p;
+      name: productData.name,
+      brand: productData.brand,
+      category_id: productData.categoryId,
+      description: productData.description,
+      price_sek: productData.priceSek,
+      original_price_sek: productData.originalPriceSek,
+      weight: productData.weight,
+      image_url: productData.imageUrl,
+      in_stock: productData.inStock,
+      is_featured: productData.isFeatured,
+      is_best_seller: productData.isBestSeller,
+      is_special_offer: productData.isSpecialOffer
     });
-    localStorage.setItem(STORAGE_ADMIN_PRODUCTS_KEY, JSON.stringify(updated));
-    set({ products: updated });
+
+    if (error) {
+       console.error("Error adding product:", error);
+       alert("Failed to save product to database.");
+       return;
+    }
+    
+    await get().fetchProducts();
   },
 
-  toggleStockStatus: (productId: string) => {
-    const updated = get().products.map(p => {
-      if (p.id === productId) {
-        return { ...p, inStock: !p.inStock };
-      }
-      return p;
-    });
-    localStorage.setItem(STORAGE_ADMIN_PRODUCTS_KEY, JSON.stringify(updated));
-    set({ products: updated });
+  updateProduct: async (updatedProduct) => {
+    const { error } = await supabase.from('products').update({
+      name: updatedProduct.name,
+      brand: updatedProduct.brand,
+      category_id: updatedProduct.categoryId,
+      description: updatedProduct.description,
+      price_sek: updatedProduct.priceSek,
+      original_price_sek: updatedProduct.originalPriceSek || null,
+      weight: updatedProduct.weight,
+      image_url: updatedProduct.imageUrl,
+      in_stock: updatedProduct.inStock,
+      is_featured: updatedProduct.isFeatured,
+      is_best_seller: updatedProduct.isBestSeller,
+      is_special_offer: updatedProduct.isSpecialOffer
+    }).eq('id', updatedProduct.id);
+    
+    if (error) {
+       console.error("Error updating product:", error);
+       alert("Failed to update product in database.");
+       return;
+    }
+    
+    await get().fetchProducts();
   },
 
-  resetToDefaultDemoData: () => {
-    localStorage.setItem(STORAGE_ADMIN_PRODUCTS_KEY, JSON.stringify(DEMO_PRODUCTS));
-    set({ products: DEMO_PRODUCTS });
+  updateBranchStock: async (productId, branchId, quantity) => {
+     // Simplified for now
+     await get().fetchProducts();
   }
 }));
