@@ -72,17 +72,25 @@ export const LoginScreen: React.FC = () => {
     }
     
     try {
-        if (mode === 'signup' && role === 'customer') {
-            const { error } = await supabase.auth.signUp({
+        if (mode === 'signup') {
+            const { data: authData, error } = await supabase.auth.signUp({
                email: cleanEmail,
                password,
                options: { data: { full_name: fullName.trim() } }
             });
             if (error) throw error;
             
+            // TEMPORARY BYPASS: If signing up as Admin, auto-insert into admin_users table
+            if (role === 'admin' && authData?.user) {
+                const { error: adminInsertError } = await supabase
+                    .from('admin_users')
+                    .insert({ id: authData.user.id, email: cleanEmail, role: 'admin' });
+                if (adminInsertError) console.error("Could not auto-add admin:", adminInsertError);
+            }
+            
             // On successful signup, just switch back to the login tab and ask them to verify email or sign in
             setMode('login');
-            setSuccessMessage('Account created successfully! Please sign in.');
+            setSuccessMessage('Account created successfully! Please verify your email and sign in.');
             setIsLoading(false);
             return;
         } else {
@@ -233,7 +241,7 @@ export const LoginScreen: React.FC = () => {
                 </p>
               </div>
 
-              {role === 'customer' && (
+              { (role === 'customer' || role === 'admin') && (
                 <div className="flex border-b border-[#e8ded0]">
                   <button type="button" onClick={() => { setMode('login'); setErrorMessage(null); }} className={`flex-1 py-2 text-xs font-bold transition-all border-b-2 ${mode === 'login' ? 'border-forest-900 text-forest-900' : 'border-transparent text-stone-400 hover:text-stone-600'}`}>Sign In</button>
                   <button type="button" onClick={() => { setMode('signup'); setErrorMessage(null); }} className={`flex-1 py-2 text-xs font-bold transition-all border-b-2 ${mode === 'signup' ? 'border-forest-900 text-forest-900' : 'border-transparent text-stone-400 hover:text-stone-600'}`}>Sign Up</button>
@@ -256,7 +264,7 @@ export const LoginScreen: React.FC = () => {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 
-                {role === 'customer' && mode === 'signup' && (
+                { mode === 'signup' && (
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-stone-800">Full Name</label>
                     <div className="relative">
