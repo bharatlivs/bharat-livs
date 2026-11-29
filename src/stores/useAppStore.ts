@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { Branch, Order, OrderStatus, OrderTimelineEntry } from '../types';
 import { DEFAULT_BRANCHES } from '../config/branches';
-import { DEMO_ORDERS } from '../data/demo-orders';
 import { useNotificationStore } from './useNotificationStore';
 
 interface AppState {
@@ -69,7 +68,7 @@ const getInitialOrders = (): Order[] => {
   } catch (e) {
     console.warn('Error reading orders from storage', e);
   }
-  return DEMO_ORDERS;
+  return [];
 };
 
 // Generates initial timeline for a new order
@@ -222,8 +221,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   resetOrdersToDemo: () => {
-    localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(DEMO_ORDERS));
-    set({ orders: DEMO_ORDERS });
+    localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify([]));
+    set({ orders: [] });
   }
 }));
 

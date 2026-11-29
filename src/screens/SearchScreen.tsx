@@ -10,7 +10,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useAdminStore } from '../stores/useAdminStore';
-import { CATEGORIES } from '../data/demo-products';
+import { CATEGORIES } from '../stores/categories';
 import { ProductCard } from '../components/customer/ProductCard';
 import { ProductDetailModal } from '../components/customer/ProductDetailModal';
 import { Product } from '../types';

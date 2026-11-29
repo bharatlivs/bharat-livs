@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Sparkles, LayoutGrid } from 'lucide-react';
-import { CATEGORIES } from '../data/demo-products';
+import { CATEGORIES } from '../stores/categories';
 import { useAdminStore } from '../stores/useAdminStore';
 
 export const CategoriesScreen: React.FC = () => {
@@ -48,7 +48,7 @@ export const CategoriesScreen: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {anchorCategories.map((category) => {
+          {anchorCategories.map((category: any) => {
             const actualCount = products.filter(p => p.categoryId === category.id).length;
 
             return (
@@ -104,7 +104,7 @@ export const CategoriesScreen: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {featuredCategories.map((category) => {
+          {featuredCategories.map((category: any) => {
             const actualCount = products.filter(p => p.categoryId === category.id).length;
 
             return (
@@ -160,7 +160,7 @@ export const CategoriesScreen: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
-          {standardCategories.map((category) => {
+          {standardCategories.map((category: any) => {
             const actualCount = products.filter(p => p.categoryId === category.id).length;
 
             return (

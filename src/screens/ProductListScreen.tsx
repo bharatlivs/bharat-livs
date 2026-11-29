@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Search, ChevronDown } from 'lucide-react';
-import { CATEGORIES } from '../data/demo-products';
+import { CATEGORIES } from '../stores/categories';
 import { useAdminStore } from '../stores/useAdminStore';
 import { ProductCard } from '../components/customer/ProductCard';
 import { ProductDetailModal } from '../components/customer/ProductDetailModal';
@@ -17,7 +17,7 @@ export const ProductListScreen: React.FC = () => {
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'name'>('featured');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  const currentCategory = CATEGORIES.find(c => c.id === categoryId);
+  const currentCategory = CATEGORIES.find((c: any) => c.id === categoryId);
 
   // Filter and sort products
   const filteredProducts = useMemo(() => {

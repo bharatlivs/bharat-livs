@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useAdminStore } from '../stores/useAdminStore';
 import { useAppStore } from '../stores/useAppStore';
-import { CATEGORIES } from '../stores/useAppStore';
+import { CATEGORIES } from '../stores/categories';
 import { Product, Branch, OrderStatus, Order } from '../types';
 
 type AdminTab = 'analytics' | 'products' | 'inventory' | 'orders' | 'branches';
@@ -62,9 +62,9 @@ export const AdminDashboard: React.FC = () => {
   const [editingBranch, setEditingBranch] = useState<Branch | null>(null);
 
   // Analytics Computations
-  const totalRevenue = orders.reduce((sum, o) => sum + o.totalSek, 0);
+  const totalRevenue = orders.reduce((sum: any, o: any) => sum + o.totalSek, 0);
   const totalOrders = orders.length;
-  const activeOrders = orders.filter(o => o.status !== 'delivered' && o.status !== 'completed').length;
+  const activeOrders = orders.filter((o: any) => o.status !== 'delivered' && o.status !== 'completed').length;
   const lowStockCount = products.filter(p => {
     return Object.values(p.stockByBranch || {}).some(qty => qty < 10);
   }).length;
@@ -282,8 +282,8 @@ export const AdminDashboard: React.FC = () => {
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {branches.map(branch => {
-                    const branchOrders = orders.filter(o => o.branchId === branch.id);
-                    const branchRevenue = branchOrders.reduce((sum, o) => sum + o.totalSek, 0);
+                    const branchOrders = orders.filter((o: any) => o.branchId === branch.id);
+                    const branchRevenue = branchOrders.reduce((sum: any, o: any) => sum + o.totalSek, 0);
 
                     return (
                       <div key={branch.id} className="bg-slate-800/80 border border-slate-700/80 p-4 rounded-2xl space-y-3">
@@ -443,7 +443,7 @@ export const AdminDashboard: React.FC = () => {
 
                 {/* Branch selector */}
                 <div className="flex gap-2">
-                  {branches.map(b => (
+                  {branches.map((b: any) => (
                     <button
                       key={b.id}
                       onClick={() => setInventoryBranch(b.id)}
@@ -466,7 +466,7 @@ export const AdminDashboard: React.FC = () => {
                     <tr>
                       <th className="p-3">Product</th>
                       <th className="p-3">Weight</th>
-                      <th className="p-3">Current Stock at {branches.find(b => b.id === inventoryBranch)?.name}</th>
+                      <th className="p-3">Current Stock at {branches.find((b: any) => b.id === inventoryBranch)?.name}</th>
                       <th className="p-3 text-right">Quick Stock Adjustment</th>
                     </tr>
                   </thead>
@@ -575,7 +575,7 @@ export const AdminDashboard: React.FC = () => {
                   className="bg-slate-900 border border-slate-700 text-slate-200 text-xs py-2 px-3 rounded-xl focus:outline-none"
                 >
                   <option value="all">All Branches</option>
-                  {branches.map(b => (
+                  {branches.map((b: any) => (
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
                 </select>
@@ -607,7 +607,7 @@ export const AdminDashboard: React.FC = () => {
               ) : (
                 <div className="space-y-3.5">
                   {orders
-                    .filter(o => {
+                    .filter((o: any) => {
                       // Branch filter
                       if (orderBranchFilter !== 'all' && o.branchId !== orderBranchFilter) return false;
                       
@@ -629,7 +629,7 @@ export const AdminDashboard: React.FC = () => {
 
                       return true;
                     })
-                    .map(o => {
+                    .map((o: any) => {
                       const isTerminal = o.status === 'delivered' || o.status === 'picked_up' || o.status === 'cancelled';
 
                       return (
@@ -689,7 +689,7 @@ export const AdminDashboard: React.FC = () => {
                             <div>
                               <span className="text-slate-400 block text-[10px] uppercase font-bold">Purchased Items ({o.items.length})</span>
                               <p className="text-[11px] text-slate-300 line-clamp-2">
-                                {o.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}
+                                {o.items.map((i: any) => `${i.quantity}x ${i.name}`).join(', ')}
                               </p>
                             </div>
                           </div>
@@ -791,7 +791,7 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div className="space-y-4">
-                {branches.map(b => (
+                {branches.map((b: any) => (
                   <div key={b.id} className="bg-slate-800/90 border border-slate-700/80 p-5 rounded-2xl space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
