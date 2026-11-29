@@ -334,7 +334,7 @@ export const AdminDashboard: React.FC = () => {
                     className="bg-slate-800 border border-slate-700 text-slate-200 text-xs py-2 px-3 rounded-xl focus:outline-none"
                   >
                     <option value="all">All Aisles</option>
-                    {CATEGORIES.map(c => (
+                    {CATEGORIES.map((c: any) => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
                   </select>
@@ -380,7 +380,7 @@ export const AdminDashboard: React.FC = () => {
                               </div>
                             </td>
                             <td className="p-3 whitespace-nowrap text-slate-400">
-                              {CATEGORIES.find(c => c.id === p.categoryId)?.name || p.categoryId}
+                              {CATEGORIES.find((c: any) => c.id === p.categoryId)?.name || p.categoryId}
                             </td>
                             <td className="p-3 whitespace-nowrap font-bold text-amber-400">
                               {p.priceSek} SEK
@@ -885,7 +885,7 @@ export const AdminDashboard: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, categoryId: e.target.value as any })}
                     className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white"
                   >
-                    {CATEGORIES.map(c => (
+                    {CATEGORIES.map((c: any) => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
                   </select>

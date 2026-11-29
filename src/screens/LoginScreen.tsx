@@ -73,7 +73,7 @@ export const LoginScreen: React.FC = () => {
     
     try {
         if (mode === 'signup') {
-            const { data: authData, error } = await supabase.auth.signUp({
+            const { error } = await supabase.auth.signUp({
                email: cleanEmail,
                password,
                options: { data: { full_name: fullName.trim() } }
