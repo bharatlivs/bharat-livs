@@ -44,6 +44,7 @@ export const AdminDashboard: React.FC = () => {
 
   // Product Add / Edit Modal state
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -98,6 +99,38 @@ export const AdminDashboard: React.FC = () => {
       dietary: p.dietary || ['Vegetarian']
     });
     setIsProductModalOpen(true);
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    try {
+      const { supabase } = await import('../config/supabase');
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('bharatlivsimages')
+        .upload(filePath, file, {
+           cacheControl: '3600',
+           upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('bharatlivsimages')
+        .getPublicUrl(filePath);
+
+      setFormData({ ...formData, imageUrl: data.publicUrl });
+    } catch (error: any) {
+      alert('Error uploading image: ' + error.message);
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   const handleSaveProduct = (e: React.FormEvent) => {
@@ -894,14 +927,29 @@ export const AdminDashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-slate-300 mb-1">Image URL</label>
-                <input
-                  type="url"
-                  required
-                  value={formData.imageUrl}
-                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white text-[11px]"
-                />
+                <label className="block text-slate-300 mb-1">Product Image</label>
+                <div className="flex items-center gap-3">
+                  <div className="shrink-0 w-12 h-12 rounded-lg bg-slate-900 border border-slate-700 overflow-hidden">
+                    {formData.imageUrl && <img src={formData.imageUrl} className="w-full h-full object-cover" alt="Preview" />}
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <input
+                      type="file"
+                      accept="image/jpeg, image/png, image/webp"
+                      onChange={handleImageUpload}
+                      disabled={isUploading}
+                      className="block w-full text-xs text-slate-400 file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-brand-950 file:text-brand-400 hover:file:bg-brand-900 transition-all cursor-pointer"
+                    />
+                    <input
+                      type="url"
+                      placeholder="Or paste an image URL..."
+                      value={formData.imageUrl}
+                      onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white text-[11px]"
+                    />
+                  </div>
+                </div>
+                {isUploading && <p className="text-[10px] text-amber-400 mt-1">Uploading to Supabase Storage...</p>}
               </div>
 
               <div>
